@@ -1,69 +1,75 @@
-# MacTorrent
+# MacTorrent: a native BitTorrent client for macOS in SwiftUI
 
-**MacTorrent** is a modern, native macOS BitTorrent client built entirely with **SwiftUI**. <br>It combines the raw power and stability of the **Transmission** backend (`transmission-daemon`).
+[![Latest release](https://img.shields.io/github/v/release/tiadiff/MacTorrent)](https://github.com/tiadiff/MacTorrent/releases/latest)
+![macOS 15 or later](https://img.shields.io/badge/macOS-15%2B-000000)
+![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138)
 
- <img width="507" height="507" alt="image" src="https://github.com/user-attachments/assets/816aeb9e-dae3-4ef8-a26f-6ff7e447e5ec" />
+A minimal torrent app for the Mac. One small window written in SwiftUI shows your downloads, and [Transmission](https://transmissionbt.com) does the work behind it.
 
+<img src="docs/images/mactorrent-swiftui-bittorrent-client.png" width="507" alt="MacTorrent, a BitTorrent client for macOS: a torrent being downloaded, with its speed, its peers and its progress">
 
-## ✨ Features
+**[Download](https://github.com/tiadiff/MacTorrent/releases/latest)** · [Requirements](#requirements) · [Good to know](#good-to-know) · [Build from source](#build-from-source)
 
-- **Native macOS Experience**: Built with SwiftUI for a smooth, responsive, and native look and feel.
-- **Modern User Interface**: 
-  - Real-time animated progress bars and speed graphs.
-  - Dark Mode and Light Mode support.
-- **Powerful Backend**: Leveraging the industry-standard `transmission-daemon` for reliable and efficient torrenting.
-- **Drag & Drop**: Simply drag `.torrent` files onto the window or app icon to start downloading.
-- **Real-time Stats**: persistent status bar showing total download/upload speeds and active torrent count.
-- **Essential Controls**: Pause, Resume, and Remove (with option to keep or delete data).
-- **Magnet Link Support**: Handle magnet URIs directly.
+## Features
 
-## 🚀 Installation
+- **Drag and drop.** Drop `.torrent` files on the window, or open them with **+**.
+- **Live figures** for every torrent and for all of them together: speed, peers, progress.
+- **The essential controls:** pause, resume and remove, with or without the downloaded files. Also for all torrents at once.
+- **Search** in the list.
+- **Light and dark mode,** like the rest of macOS.
+- **A proven engine.** `transmission-daemon` handles DHT, peer exchange, encryption and port forwarding.
 
-1. Download the latest release.
-2. Drag **MacTorrent.app** to your **Applications** folder.
-3. Launch the app.
+## Requirements
 
-## 🛠 Building from Source
+- macOS 15 Sequoia or later.
+- The Transmission engine and its libraries, from [Homebrew](https://brew.sh):
 
-To build MacTorrent yourself, you need **Xcode 16+** (on macOS 15+).
+  ```sh
+  brew install transmission-cli
+  ```
 
-### Prerequisites
+The app of the current release is built **for Intel**, and its engine uses the libraries that Homebrew installs in `/usr/local`. On a Mac with Apple Silicon, [build it from source](#build-from-source): it takes a few minutes and gives a native app.
 
-You need `transmission-daemon` installed locally to bundle it with the app (or ensure the script can find it).
-```bash
-brew install transmission
+## Install
+
+1. Download `MacTorrent.app.zip` from the [latest release](https://github.com/tiadiff/MacTorrent/releases/latest) and extract it.
+2. Move `MacTorrent.app` to *Applications* and open it.
+3. macOS blocks it the first time, because it is not signed by an identified developer. Allow it in *System Settings > Privacy & Security*, with *Open Anyway*.
+
+To see it at work, *Add Big Buck Bunny (Test)* in the menu with the three dots downloads a free film.
+
+## Good to know
+
+- **macOS asks for an administrator password when the app starts.** Transmission is started with administrator rights.
+- **Transmission keeps running after you close the window.** The next start uses it again. To stop it, type `sudo pkill transmission-daemon` in the Terminal.
+- Files go to your *Downloads* folder. Torrent files that you save there are added automatically.
+- If the window says *Failed*, look at `/tmp/transmission-daemon.log`. A line with *Library not loaded* means that the libraries of Homebrew are missing or have another version: in that case, build the app from source.
+- The app controls Transmission through its local address, `127.0.0.1:9091`. If another copy of Transmission is already running there, MacTorrent uses that one.
+
+## Build from source
+
+You need Xcode 16 or later and Homebrew.
+
+```sh
+brew install transmission-cli
+git clone https://github.com/tiadiff/MacTorrent.git
+cd MacTorrent
+./build_app.sh
 ```
 
-### Build Steps
+The script compiles the app, adds the `transmission-daemon` of your Homebrew, creates the icon and signs the result for your Mac. `MacTorrent.app` is in the same folder.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/tiadiff/MacTorrent.git
-   cd MacTorrent
-   ```
+| Folder | Contents |
+| :--- | :--- |
+| `Sources/MacTorrent` | The app: window, control of the daemon, calls to its RPC interface |
+| `Sources/SwiftTorrentLocal` | The beginning of a BitTorrent engine in pure Swift. It is not part of the app yet |
 
-2. Run the build script:
-   ```bash
-   ./build_app.sh
-   ```
-   This script will:
-   - Compile the Swift project in Release mode.
-   - Create the `.app` bundle structure.
-   - Bundle the `transmission-daemon` binary.
-   - Generate the App Icon.
-   - Sign the application (ad-hoc).
+## Contributing
 
-3. The compiled app will be available in the root directory as `MacTorrent.app`.
+Pull requests are welcome. The most useful one would start Transmission without administrator rights and stop it with the app.
 
-## 💻 Requirements
+## Transmission
 
-- **macOS 15.0** or later.
-- Apple Silicon (M1/M2/M3) or Intel Mac.
+The release contains `transmission-daemon` 4.1.0, which is distributed under the [GNU GPL](https://github.com/transmission/transmission/blob/main/COPYING), version 2 or 3. Its source code is in the [Transmission repository](https://github.com/transmission/transmission/tree/4.1.0). MacTorrent is an independent project, not affiliated with Transmission.
 
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is open source.
+Use it to download and share what you have the right to.
