@@ -4,7 +4,19 @@ set -e
 APP_NAME="MacTorrent"
 BUILD_DIR=".build/release"
 APP_BUNDLE="${APP_NAME}.app"
-ICON_SOURCE="/Users/tiadiff/.gemini/antigravity/brain/4a8879c9-a173-4e8d-8d53-1c88ad7ef9f9/mactorrent_icon_1770162449512.png"
+ICON_SOURCE="Assets/AppIcon.png"
+
+# Homebrew installs transmission-daemon in /opt/homebrew on Apple Silicon and in /usr/local on Intel.
+DAEMON_SOURCE="$(command -v transmission-daemon || true)"
+for candidate in /opt/homebrew/bin/transmission-daemon /usr/local/bin/transmission-daemon; do
+    if [ -z "${DAEMON_SOURCE}" ] && [ -f "${candidate}" ]; then
+        DAEMON_SOURCE="${candidate}"
+    fi
+done
+if [ -z "${DAEMON_SOURCE}" ]; then
+    echo "❌ transmission-daemon not found. Install it with: brew install transmission-cli"
+    exit 1
+fi
 
 echo "🚀 Building ${APP_NAME} (Release)..."
 swift build -c release
@@ -15,12 +27,9 @@ mkdir -p "${APP_BUNDLE}/Contents/MacOS"
 mkdir -p "${APP_BUNDLE}/Contents/Resources"
 mkdir -p "${APP_BUNDLE}/Contents/Helpers"
 
-# Bundle transmission-daemon
-if [ -f "/usr/local/bin/transmission-daemon" ]; then
-    echo "📦 Bundling transmission-daemon..."
-    cp /usr/local/bin/transmission-daemon "${APP_BUNDLE}/Contents/Helpers/"
-    chmod +x "${APP_BUNDLE}/Contents/Helpers/transmission-daemon"
-fi
+echo "📦 Bundling ${DAEMON_SOURCE}..."
+cp "${DAEMON_SOURCE}" "${APP_BUNDLE}/Contents/Helpers/transmission-daemon"
+chmod +x "${APP_BUNDLE}/Contents/Helpers/transmission-daemon"
 
 echo "📜 Creating Info.plist..."
 cat <<EOF > "${APP_BUNDLE}/Contents/Info.plist"
