@@ -3,6 +3,7 @@
 [![Latest release](https://img.shields.io/github/v/release/tiadiff/MacTorrent)](https://github.com/tiadiff/MacTorrent/releases/latest)
 ![macOS 15 or later](https://img.shields.io/badge/macOS-15%2B-000000)
 ![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 A minimal torrent app for the Mac. One small window written in SwiftUI shows your downloads, and [Transmission](https://transmissionbt.com) does the work behind it.
 
@@ -62,14 +63,17 @@ The script compiles the app, adds the `transmission-daemon` of your Homebrew, cr
 | Folder | Contents |
 | :--- | :--- |
 | `Sources/MacTorrent` | The app: window, control of the daemon, calls to its RPC interface |
-| `Sources/SwiftTorrentLocal` | The beginning of a BitTorrent engine in pure Swift. It is not part of the app yet |
+| `Sources/SwiftTorrentLocal` | A BitTorrent engine in pure Swift by [Chad Paulson](https://github.com/warppipe/swift-torrent), with some changes. It is not part of the app yet |
 
 ## Contributing
 
 Pull requests are welcome. The most useful one would start Transmission without administrator rights and stop it with the app.
 
-## Transmission
+## License
 
-The release contains `transmission-daemon` 4.1.0, which is distributed under the [GNU GPL](https://github.com/transmission/transmission/blob/main/COPYING), version 2 or 3. Its source code is in the [Transmission repository](https://github.com/transmission/transmission/tree/4.1.0). MacTorrent is an independent project, not affiliated with Transmission.
+MacTorrent is released under the [MIT license](LICENSE). Two parts come from other projects and keep their own license:
 
-Use it to download and share what you have the right to.
+- `transmission-daemon` 4.1.0, inside the app of the release, is distributed under the [GNU GPL](https://github.com/transmission/transmission/blob/main/COPYING), version 2 or 3. Its source code is in the [Transmission repository](https://github.com/transmission/transmission/tree/4.1.0).
+- `Sources/SwiftTorrentLocal` is a copy, with some changes, of [SwiftTorrent](https://github.com/warppipe/swift-torrent) by Chad Paulson, under the [MIT license](Sources/SwiftTorrentLocal/LICENSE).
+
+MacTorrent is an independent project, not affiliated with Transmission. Use it to download and share what you have the right to.
