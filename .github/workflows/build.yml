@@ -1,0 +1,70 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: macos-15, name: macOS 15 }
+          - { image: macos-26, name: macOS 26 }
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile it for Intel
+        run: swift build -c release --arch x86_64
+      - name: Install Transmission
+        run: brew install transmission-cli
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+      - name: Build the app for Apple Silicon
+        run: |
+          rm -rf .build
+          ./build_app.sh
+          codesign --verify --deep --strict --verbose=2 MacTorrent.app
+          file MacTorrent.app/Contents/MacOS/MacTorrent MacTorrent.app/Contents/Helpers/transmission-daemon
+          otool -L MacTorrent.app/Contents/Helpers/transmission-daemon
+          ditto -c -k --keepParent MacTorrent.app MacTorrent-Apple-Silicon.app.zip
+      # The app starts Transmission with administrator rights, and asks for a password. It uses one that is already
+      # running, though: this one belongs to the test, and its torrent stays paused.
+      - name: Open the app with a torrent
+        run: |
+          mkdir -p "$RUNNER_TEMP/transmission" "$RUNNER_TEMP/downloads"
+          head -c 5000000 /dev/urandom > "$RUNNER_TEMP/downloads/A test file.bin"
+          transmission-create -o "$RUNNER_TEMP/test.torrent" "$RUNNER_TEMP/downloads/A test file.bin"
+          MacTorrent.app/Contents/Helpers/transmission-daemon --foreground --config-dir "$RUNNER_TEMP/transmission" \
+            --download-dir "$RUNNER_TEMP/downloads" --rpc-bind-address 127.0.0.1 --port 9091 --no-auth --no-dht --no-lpd --no-portmap \
+            > "$RUNNER_TEMP/daemon.log" 2>&1 &
+          for attempt in $(seq 20); do
+            curl -s -o /dev/null http://127.0.0.1:9091/transmission/rpc && break
+            sleep 1
+          done
+          transmission-remote 127.0.0.1:9091 --start-paused --add "$RUNNER_TEMP/test.torrent"
+          transmission-remote 127.0.0.1:9091 --list
+          open MacTorrent.app
+          sleep 12
+          pgrep -x MacTorrent
+          screencapture -x screen.png || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-${{ matrix.image }}
+          path: screen.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MacTorrent-${{ matrix.image }}
+          path: MacTorrent-Apple-Silicon.app.zip

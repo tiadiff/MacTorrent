@@ -1,6 +1,7 @@
 # MacTorrent: a native BitTorrent client for macOS in SwiftUI
 
 [![Latest release](https://img.shields.io/github/v/release/tiadiff/MacTorrent)](https://github.com/tiadiff/MacTorrent/releases/latest)
+[![Build](https://github.com/tiadiff/MacTorrent/actions/workflows/build.yml/badge.svg)](https://github.com/tiadiff/MacTorrent/actions/workflows/build.yml)
 ![macOS 15 or later](https://img.shields.io/badge/macOS-15%2B-000000)
 ![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -29,11 +30,11 @@ A minimal torrent app for the Mac. One small window written in SwiftUI shows you
   brew install transmission-cli
   ```
 
-The app of the current release is built **for Intel**, and its engine uses the libraries that Homebrew installs in `/usr/local`. On a Mac with Apple Silicon, [build it from source](#build-from-source): it takes a few minutes and gives a native app.
+On a Mac with Intel, Homebrew no longer has a ready Transmission and compiles it, which can take more than half an hour.
 
 ## Install
 
-1. Download `MacTorrent.app.zip` from the [latest release](https://github.com/tiadiff/MacTorrent/releases/latest) and extract it.
+1. From the [latest release](https://github.com/tiadiff/MacTorrent/releases/latest) download `MacTorrent-Apple-Silicon.app.zip` for a Mac with an M1 or later, or `MacTorrent.app.zip` for one with Intel, and extract it.
 2. Move `MacTorrent.app` to *Applications* and open it.
 3. macOS blocks it the first time, because it is not signed by an identified developer. Allow it in *System Settings > Privacy & Security*, with *Open Anyway*.
 
@@ -58,7 +59,7 @@ cd MacTorrent
 ./build_app.sh
 ```
 
-The script compiles the app, adds the `transmission-daemon` of your Homebrew, creates the icon and signs the result for your Mac. `MacTorrent.app` is in the same folder.
+The script compiles the app, adds the `transmission-daemon` of your Homebrew, creates the icon and signs the result for your Mac. `MacTorrent.app` is in the same folder. GitHub does the same at every change, and opens the app with a torrent.
 
 | Folder | Contents |
 | :--- | :--- |
@@ -73,7 +74,7 @@ Pull requests are welcome. The most useful one would start Transmission without 
 
 MacTorrent is released under the [MIT license](LICENSE). Two parts come from other projects and keep their own license:
 
-- `transmission-daemon` 4.1.0, inside the app of the release, is distributed under the [GNU GPL](https://github.com/transmission/transmission/blob/main/COPYING), version 2 or 3. Its source code is in the [Transmission repository](https://github.com/transmission/transmission/tree/4.1.0).
+- `transmission-daemon`, inside the apps of the release, is distributed under the [GNU GPL](https://github.com/transmission/transmission/blob/main/COPYING), version 2 or 3. Its source code is in the Transmission repository: [4.1.5](https://github.com/transmission/transmission/tree/4.1.5) for Apple Silicon and [4.1.0](https://github.com/transmission/transmission/tree/4.1.0) for Intel.
 - `Sources/SwiftTorrentLocal` is a copy, with some changes, of [SwiftTorrent](https://github.com/warppipe/swift-torrent) by Chad Paulson, under the [MIT license](Sources/SwiftTorrentLocal/LICENSE).
 
 MacTorrent is an independent project, not affiliated with Transmission. Use it to download and share what you have the right to.
